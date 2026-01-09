@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自己変革力診断 - コーチング適性診断ツール</title>
+</head>
+<body>
+<div id="coaching-tool-container">
+  <style>
+    #coaching-tool-container {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      max-width: 600px;
+      margin: 20px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+      border: 1px solid #e0e0e0;
+      color: #333;
+    }
+    .ct-header {
+      background: #f0f4f8;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .ct-header h3 { margin: 0; color: #2c3e50; font-size: 1.2rem; }
+    .ct-body { padding: 30px 20px; text-align: center; }
+    .ct-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: 2px solid #e0e0e0;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+      text-align: left;
+      color: #444;
+    }
+    .ct-btn:hover { background: #f9fafb; border-color: #cbd5e0; }
+    .ct-btn.primary {
+      background: #3b82f6; color: white; border: none; text-align: center; font-weight: bold;
+    }
+    .ct-btn.primary:hover { background: #2563eb; }
+    .ct-progress {
+      height: 6px; background: #e0e0e0; width: 100%;
+    }
+    .ct-bar {
+      height: 100%; background: #3b82f6; width: 0%; transition: width 0.3s;
+    }
+    .ct-result-box {
+      padding: 20px; background: #f8fafc; border-radius: 8px; margin-bottom: 20px;
+    }
+    .ct-type-title { font-size: 1.4rem; font-weight: bold; color: #2c3e50; margin-bottom: 10px; }
+    .ct-desc { font-size: 0.95rem; line-height: 1.6; color: #555; margin-bottom: 20px; }
+    .ct-cta-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #10b981;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 30px;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.1s;
+    }
+    .ct-cta-btn:active { transform: scale(0.98); }
+    .fade-in { animation: fadeIn 0.5s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+
+  <div class="ct-progress"><div id="ct-bar" class="ct-bar"></div></div>
+  <div class="ct-header">
+    <h3 id="ct-title">あなたの「自己変革力」診断</h3>
+  </div>
+  <div id="ct-content" class="ct-body">
+    </div>
+</div>
+
+<script>
+(function() {
+  // ■設定：ここでリンク先を変更できます
+  const LINKS = {
+    booking: "https://your-site.com/booking",   // 体験セッション申込URL
+    contact: "https://your-site.com/contact",   // お問い合わせURL
+    blog:    "https://your-site.com/blog"       // おすすめ記事URL
+  };
+
+  // 設問データ
+  const questions = [
+    {
+      text: "現在、精神的な落ち込みが激しく、日常生活や仕事に支障が出ていますか？",
+      answers: [
+        { text: "はい（支障がある）", type: "screen_health" },
+        { text: "いいえ", type: "next" }
+      ]
+    },
+    {
+      text: "今求めているのは、「正解やノウハウを教えてもらうこと」ですか？",
+      answers: [
+        { text: "はい（答えが欲しい）", type: "screen_teach" },
+        { text: "いいえ（自分で整理したい）", type: "next" }
+      ]
+    },
+    {
+      text: "変化のためなら、これまでの自分の考え方や行動パターンを変える覚悟がありますか？",
+      answers: [
+        { text: "ある", score: 5 },
+        { text: "少しある", score: 3 },
+        { text: "あまりない", score: 1 }
+      ]
+    },
+    {
+      text: "自分にとって耳の痛いフィードバックでも、成長のために受け入れる用意がありますか？",
+      answers: [
+        { text: "ある", score: 5 },
+        { text: "ためらうかもしれない", score: 3 },
+        { text: "聞きたくない", score: 1 }
+      ]
+    },
+    {
+      text: "コーチと決めた「次のアクション」を、次回のセッションまでに実行する自信はありますか？",
+      answers: [
+        { text: "ある", score: 5 },
+        { text: "少しある", score: 3 },
+        { text: "自信がない", score: 1 }
+      ]
+    }
+  ];
+
+  let currentStep = -1; // -1:Start, 0~:Questions
+  let totalScore = 0;
+  let screenResult = null; // health, teach, or null
+
+  const container = document.getElementById("ct-content");
+  const title = document.getElementById("ct-title");
+  const bar = document.getElementById("ct-bar");
+
+  // 初期画面表示
+  function showStart() {
+    container.innerHTML = `
+      <p style="margin-bottom:20px;">コーチングを受ける準備ができているか、<br>あなたの今の状態を3分で診断します。</p>
+      <button class="ct-btn primary" onclick="startDiag()">診断をスタートする</button>
+    `;
+  }
+
+  window.startDiag = function() {
+    currentStep = 0;
+    renderQuestion();
+  };
+
+  function renderQuestion() {
+    const q = questions[currentStep];
+    // 進捗バー更新
+    bar.style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+    title.innerText = `Q${currentStep + 1}.`;
+
+    let html = `<p style="font-size:1.1rem; font-weight:bold; margin-bottom:20px;">${q.text}</p>`;
+    html += `<div class="fade-in">`;
+    q.answers.forEach(ans => {
+      html += `<button class="ct-btn" onclick="handleAnswer('${ans.type || 'score'}', ${ans.score || 0})">${ans.text}</button>`;
+    });
+    html += `</div>`;
+    container.innerHTML = html;
+  }
+
+  window.handleAnswer = function(type, score) {
+    // スクリーニング判定
+    if (type === "screen_health") {
+      screenResult = "health";
+      showResult();
+      return;
+    }
+    if (type === "screen_teach") {
+      screenResult = "teach";
+      showResult();
+      return;
+    }
+
+    // スコア加算
+    totalScore += score;
+
+    // 次へ or 終了
+    if (currentStep < questions.length - 1) {
+      currentStep++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  };
+
+  function showResult() {
+    bar.style.width = "100%";
+    title.innerText = "診断結果";
+    let typeData = {};
+
+    // 結果分岐ロジック
+    if (screenResult === "health") {
+      typeData = {
+        title: "メンテナンス優先型",
+        desc: "今は頑張りすぎてエネルギーが不足しているかも。無理に目標を追うより、まずは心と体をゆっくり休める「メンテナンス」を最優先しましょう。",
+        btnText: "心を整えるおすすめ記事を読む",
+        link: LINKS.blog
+      };
+    } else if (screenResult === "teach") {
+      typeData = {
+        title: "ノウハウ探索型",
+        desc: "あなたが求めているのは「引き出す」コーチングよりも、具体的な「答え」を教えてくれるコンサルティングやティーチングのようです。",
+        btnText: "コンサルティング詳細を見る",
+        link: LINKS.contact
+      };
+    } else if (totalScore >= 13) {
+      typeData = {
+        title: "🚀 ロケットスタート型",
+        desc: "【相性抜群】変化へのエンジンが温まっています！今すぐコーチをつければ、驚くべき速度で目標達成できるでしょう。",
+        btnText: "体験セッションに申し込む",
+        link: LINKS.booking
+      };
+    } else if (totalScore >= 8) {
+      typeData = {
+        title: "🌱 ポテンシャル開花型",
+        desc: "能力はありますが、アクセルの踏み方を迷っている状態。コーチとの対話が良い「点火剤」になりそうです。",
+        btnText: "まずは相談してみる",
+        link: LINKS.contact
+      };
+    } else {
+      typeData = {
+        title: "🐢 じっくりマイペース型",
+        desc: "今は焦る時期ではありません。コーチングを受ける前に、まずは自分のペースで情報収集や環境整理をすると良いでしょう。",
+        btnText: "セルフコーチング記事を読む",
+        link: LINKS.blog
+      };
+    }
+
+    container.innerHTML = `
+      <div class="ct-result-box fade-in">
+        <div class="ct-type-title">${typeData.title}</div>
+        <div class="ct-desc">${typeData.desc}</div>
+        <a href="${typeData.link}" target="_blank" class="ct-cta-btn">${typeData.btnText} &rarr;</a>
+      </div>
+      <button onclick="location.reload()" style="background:none; border:none; color:#888; text-decoration:underline; cursor:pointer;">もう一度診断する</button>
+    `;
+  }
+
+  showStart();
+})();
+</script>
+</body>
+</html>
