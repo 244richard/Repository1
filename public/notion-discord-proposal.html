@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>てるふく商店 Notion × Discord 導入提案</title>
+</head>
+<body>
+<div id="proposal-container">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    #proposal-container {
+      font-family: "Helvetica Neue", "Hiragino Sans", "Yu Gothic", sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #333;
+      line-height: 1.8;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #fff;
+      padding: 60px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .hero-label {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      display: block;
+      font-size: 1rem;
+      font-weight: 400;
+      opacity: 0.8;
+      margin-top: 8px;
+    }
+    .hero-to {
+      margin-top: 20px;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    /* Section */
+    .section {
+      padding: 40px 30px;
+      border-bottom: 1px solid #eee;
+    }
+    .section:last-child { border-bottom: none; }
+
+    .section-number {
+      display: inline-block;
+      background: #0f3460;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      line-height: 32px;
+      text-align: center;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .section h2 {
+      font-size: 1.3rem;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .section h2 small {
+      display: block;
+      font-size: 0.8rem;
+      color: #888;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .section-lead {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 520px) {
+      .card-grid.two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    .card {
+      background: #f8f9fb;
+      border-radius: 10px;
+      padding: 20px;
+      border-left: 4px solid #0f3460;
+    }
+    .card.notion { border-left-color: #000; }
+    .card.discord { border-left-color: #5865F2; }
+    .card.ai { border-left-color: #e74c3c; }
+    .card.benefit { border-left-color: #27ae60; }
+    .card.step { border-left-color: #f39c12; }
+
+    .card-icon {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      font-size: 1rem;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+    .card p {
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    /* Compare table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 16px;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    .compare-table th {
+      background: #f0f2f5;
+      font-weight: 600;
+      color: #444;
+    }
+    .compare-table td:first-child {
+      font-weight: 500;
+      color: #333;
+    }
+    .badge-good {
+      display: inline-block;
+      background: #d4edda;
+      color: #155724;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-warn {
+      display: inline-block;
+      background: #fff3cd;
+      color: #856404;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-bad {
+      display: inline-block;
+      background: #f8d7da;
+      color: #721c24;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Flow diagram */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      margin: 20px 0;
+    }
+    .flow-item {
+      background: #f8f9fb;
+      border-radius: 10px;
+      padding: 16px 24px;
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+    .flow-item.highlight {
+      background: linear-gradient(135deg, #0f3460, #1a1a2e);
+      color: #fff;
+    }
+    .flow-item h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .flow-item p { font-size: 0.8rem; opacity: 0.8; }
+    .flow-arrow {
+      font-size: 1.2rem;
+      color: #aaa;
+      padding: 4px 0;
+    }
+
+    /* Use case */
+    .usecase {
+      background: #fafbfc;
+      border: 1px solid #e8eaed;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .usecase h4 {
+      font-size: 0.95rem;
+      color: #0f3460;
+      margin-bottom: 8px;
+    }
+    .usecase p {
+      font-size: 0.85rem;
+      color: #555;
+    }
+    .usecase .scenario {
+      background: #fff;
+      border-left: 3px solid #5865F2;
+      padding: 10px 14px;
+      margin-top: 10px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.82rem;
+      color: #444;
+    }
+    .usecase .scenario strong {
+      color: #5865F2;
+    }
+
+    /* CTA */
+    .cta {
+      background: linear-gradient(135deg, #0f3460, #1a1a2e);
+      color: #fff;
+      padding: 40px 30px;
+      text-align: center;
+    }
+    .cta h2 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+    }
+    .cta p {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .cost-note {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.1);
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 520px) {
+      .hero { padding: 40px 20px; }
+      .hero h1 { font-size: 1.4rem; }
+      .section { padding: 30px 20px; }
+    }
+  </style>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-label">PROPOSAL 2026</div>
+    <h1>
+      Notion × Discord で実現する<br>AIネイティブ経営
+      <span>てるふく商店 デジタル基盤 導入提案書</span>
+    </h1>
+    <div class="hero-to">代表取締役 竜一 様</div>
+  </div>
+
+  <!-- Section 1: Why Notion -->
+  <div class="section">
+    <div class="section-number">1</div>
+    <h2>なぜ今、Notionなのか<small>従来ツールとの決定的な違い</small></h2>
+    <p class="section-lead">Notionは「ドキュメント」「データベース」「プロジェクト管理」「AI」を一つに統合した、唯一のオールインワン・ワークスペースです。</p>
+
+    <div class="card-grid two-col">
+      <div class="card notion">
+        <div class="card-icon">&#x1F4DD;</div>
+        <h3>オールインワン</h3>
+        <p>議事録・マニュアル・タスク管理・顧客台帳・在庫管理を1つのツールに集約。ツール間のコピペや二重管理がなくなります。</p>
+      </div>
+      <div class="card notion">
+        <div class="card-icon">&#x1F9E0;</div>
+        <h3>Notion AI 内蔵</h3>
+        <p>社内のあらゆる情報をAIが横断検索・要約・提案。「先月の売上傾向は?」と聞くだけで回答が得られます。</p>
+      </div>
+      <div class="card notion">
+        <div class="card-icon">&#x1F517;</div>
+        <h3>リレーション機能</h3>
+        <p>顧客 → 注文 → 在庫 → 仕入れ先をデータベースで紐付け。情報が自動で連携し、手動での追跡が不要に。</p>
+      </div>
+      <div class="card notion">
+        <div class="card-icon">&#x1F4F1;</div>
+        <h3>どこでも使える</h3>
+        <p>PC・スマホ・タブレット対応。店舗にいなくても、移動中でも情報確認・更新が可能です。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Comparison -->
+  <div class="section">
+    <div class="section-number">2</div>
+    <h2>他ツールとの比較<small>Notionが選ばれる理由</small></h2>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>比較項目</th>
+          <th>Notion</th>
+          <th>Excel / スプレッドシート</th>
+          <th>紙 / ホワイトボード</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>情報の一元管理</td>
+          <td><span class="badge-good">全て集約</span></td>
+          <td><span class="badge-warn">ファイル分散</span></td>
+          <td><span class="badge-bad">検索不可</span></td>
+        </tr>
+        <tr>
+          <td>AI活用</td>
+          <td><span class="badge-good">内蔵AI</span></td>
+          <td><span class="badge-warn">外部連携要</span></td>
+          <td><span class="badge-bad">不可</span></td>
+        </tr>
+        <tr>
+          <td>リアルタイム共同編集</td>
+          <td><span class="badge-good">対応</span></td>
+          <td><span class="badge-good">対応</span></td>
+          <td><span class="badge-bad">不可</span></td>
+        </tr>
+        <tr>
+          <td>タスク・進捗管理</td>
+          <td><span class="badge-good">ボード/カレンダー</span></td>
+          <td><span class="badge-warn">手動管理</span></td>
+          <td><span class="badge-bad">更新困難</span></td>
+        </tr>
+        <tr>
+          <td>外部サービス連携</td>
+          <td><span class="badge-good">Discord等連携</span></td>
+          <td><span class="badge-warn">限定的</span></td>
+          <td><span class="badge-bad">不可</span></td>
+        </tr>
+        <tr>
+          <td>学習コスト</td>
+          <td><span class="badge-good">直感的</span></td>
+          <td><span class="badge-warn">関数知識要</span></td>
+          <td><span class="badge-good">低い</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Section 3: Notion AI -->
+  <div class="section">
+    <div class="section-number">3</div>
+    <h2>Notion AIでできること<small>AIネイティブ経営の具体像</small></h2>
+    <p class="section-lead">Notion AIは単なるチャットボットではありません。てるふく商店の全データを理解した「社内専属AI」です。</p>
+
+    <div class="card-grid">
+      <div class="card ai">
+        <div class="card-icon">&#x1F50D;</div>
+        <h3>社内ナレッジの即時検索</h3>
+        <p>「去年の夏に売れた商品トップ5は?」「○○様の過去の注文履歴は?」など、自然な言葉で社内情報を横断検索。必要な情報に数秒でたどり着けます。</p>
+      </div>
+      <div class="card ai">
+        <div class="card-icon">&#x1F4CA;</div>
+        <h3>データ分析・レポート自動生成</h3>
+        <p>売上データや在庫データをAIが分析し、週次・月次レポートを自動作成。傾向の把握や異常値の検知も行います。</p>
+      </div>
+      <div class="card ai">
+        <div class="card-icon">&#x270F;&#xFE0F;</div>
+        <h3>文章作成・編集のアシスト</h3>
+        <p>お客様へのお知らせ文、発注メール、マニュアルの下書きをAIが作成。文章のトーン調整や翻訳も可能です。</p>
+      </div>
+      <div class="card ai">
+        <div class="card-icon">&#x1F4CB;</div>
+        <h3>会議の要約・アクション抽出</h3>
+        <p>会議メモを貼り付けるだけで、要点の要約と次にやるべきアクションを自動で抽出。議事録作成の手間をゼロに。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Discord Integration -->
+  <div class="section">
+    <div class="section-number">4</div>
+    <h2>Discord連携でプロジェクト管理<small>会話がそのまま仕事になる</small></h2>
+    <p class="section-lead">日常の会話ツールDiscordとNotionを連携させることで、「話す → 記録する → 管理する」が一気通貫になります。</p>
+
+    <div class="flow">
+      <div class="flow-item">
+        <h4>Discord でチャット</h4>
+        <p>スタッフ間の日常会話・報告・相談</p>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="flow-item highlight">
+        <h4>Notion に自動連携</h4>
+        <p>重要な会話がタスク・議事録として自動記録</p>
+      </div>
+      <div class="flow-arrow">&#x2193;</div>
+      <div class="flow-item">
+        <h4>プロジェクト管理</h4>
+        <p>進捗の可視化・担当者割り当て・期限管理</p>
+      </div>
+    </div>
+
+    <div class="usecase">
+      <h4>活用シーン 1: 日報・業務報告の自動化</h4>
+      <p>Discordの専用チャンネルに日報を投稿するだけで、Notionのデータベースに自動蓄積。検索も振り返りも簡単に。</p>
+      <div class="scenario">
+        <strong>Discord #日報:</strong> 「本日の売上 15万円。○○商品が好調。明日は△△の入荷対応。」<br>
+        → Notionの日報データベースに自動登録され、売上推移も可視化
+      </div>
+    </div>
+
+    <div class="usecase">
+      <h4>活用シーン 2: タスクの即時起票</h4>
+      <p>Discordで「これやらなきゃ」という話題が出たら、ボットコマンドやリアクションでNotionにタスクを即作成。会話の流れを止めません。</p>
+      <div class="scenario">
+        <strong>Discord #雑談:</strong> 「棚の配置変えたほうがいいかも」<br>
+        → リアクション追加で Notion タスク自動作成:「棚の配置変更を検討」(担当: 未定 / 期限: 未定)
+      </div>
+    </div>
+
+    <div class="usecase">
+      <h4>活用シーン 3: Notionの更新通知</h4>
+      <p>Notionでタスクのステータスが変わると、Discordに自動通知。チーム全員がリアルタイムで進捗を把握できます。</p>
+      <div class="scenario">
+        <strong>Discord #通知:</strong> 「タスク『春の新商品ディスプレイ』のステータスが『完了』に変更されました（担当: 田中）」
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Benefits for Terufuku -->
+  <div class="section">
+    <div class="section-number">5</div>
+    <h2>てるふく商店が得られるメリット<small>導入による具体的な変化</small></h2>
+
+    <div class="card-grid two-col">
+      <div class="card benefit">
+        <div class="card-icon">&#x23F0;</div>
+        <h3>業務時間の削減</h3>
+        <p>情報検索・報告書作成・伝達にかかる時間を大幅カット。AI活用で事務作業を最大50%削減。</p>
+      </div>
+      <div class="card benefit">
+        <div class="card-icon">&#x1F4AC;</div>
+        <h3>情報共有の高速化</h3>
+        <p>「聞かないとわからない」をゼロに。誰でも・いつでも必要な情報にアクセスできる体制へ。</p>
+      </div>
+      <div class="card benefit">
+        <div class="card-icon">&#x1F3AF;</div>
+        <h3>意思決定の質向上</h3>
+        <p>AIによるデータ分析で「勘と経験」だけでなくデータに基づいた経営判断が可能に。</p>
+      </div>
+      <div class="card benefit">
+        <div class="card-icon">&#x1F91D;</div>
+        <h3>属人化の解消</h3>
+        <p>ノウハウや顧客情報が個人の頭の中から、チーム共有のナレッジベースへ。引き継ぎの不安をなくします。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Implementation Steps -->
+  <div class="section">
+    <div class="section-number">6</div>
+    <h2>導入ステップ<small>無理なく段階的に</small></h2>
+    <p class="section-lead">いきなり全てを切り替える必要はありません。3つのフェーズで段階的に導入します。</p>
+
+    <div class="card-grid">
+      <div class="card step">
+        <div class="card-icon">&#x1F7E1;</div>
+        <h3>Phase 1: 基盤構築（1〜2週間）</h3>
+        <p>Notionワークスペースの初期設定。議事録・タスクボード・顧客台帳のテンプレート作成。Discordサーバーのチャンネル設計。</p>
+      </div>
+      <div class="card step">
+        <div class="card-icon">&#x1F7E0;</div>
+        <h3>Phase 2: 連携・運用開始（2〜4週間）</h3>
+        <p>Notion × Discord の連携設定。日報の自動記録やタスク起票の仕組みを構築。Notion AIの活用トレーニング。</p>
+      </div>
+      <div class="card step">
+        <div class="card-icon">&#x1F534;</div>
+        <h3>Phase 3: 最適化・拡張（1〜2ヶ月）</h3>
+        <p>運用データを基にワークフローを改善。在庫管理・売上分析などの高度な活用へ。AIによる自動レポートの定期配信。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <h2>てるふく商店の未来を、<br>AIと一緒に創りましょう</h2>
+    <p>Notion × Discord × AIの組み合わせは、大企業だけのものではありません。少人数のチームだからこそ、導入効果を最大限に実感できます。</p>
+    <div class="cost-note">
+      Notion 無料プランからスタート可能 / Discord 無料 / まずは試してみることからはじめましょう
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
